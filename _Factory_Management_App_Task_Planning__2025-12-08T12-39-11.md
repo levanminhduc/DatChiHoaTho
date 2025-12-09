@@ -1,0 +1,54 @@
+[ ] NAME:Current Task List DESCRIPTION:Root task for conversation
+-[/] NAME:Xây dựng ứng dụng quản lý nhà máy may DESCRIPTION:**Mục tiêu:** Xây dựng ứng dụng web nội bộ cho nhà máy may với đầy đủ các chức năng: đăng nhập, đặt chỉ, đặt thùng, quản lý kho, định mức chỉ, nhà cung cấp, đơn hàng PO.
+--[ ] NAME:Phase 1: Cấu hình cơ bản & Types DESCRIPTION:**Mục tiêu:** Thiết lập cấu hình Supabase, tạo types, validators cho toàn bộ dự án
+---[ ] NAME:Tạo Supabase Client (client-side) DESCRIPTION:**File:** src/lib/supabase/client.ts
+---[ ] NAME:Tạo Supabase Client (server-side) DESCRIPTION:**File:** src/lib/supabase/server.ts
+---[ ] NAME:Tạo Types cho tất cả entities DESCRIPTION:**Files cần tạo:** src/types/*.ts
+---[ ] NAME:Tạo Zod Validators cho forms DESCRIPTION:**Files cần tạo:** src/lib/validators/*.ts
+--[ ] NAME:Phase 2: Authentication System DESCRIPTION:**Mục tiêu:** Xây dựng hệ thống đăng nhập sử dụng bảng employees (không dùng Supabase Auth)
+---[ ] NAME:Tạo Session Management DESCRIPTION:**File:** src/lib/session.ts
+---[ ] NAME:Tạo Auth Library DESCRIPTION:**File:** src/lib/auth.ts
+---[ ] NAME:Tạo Login Page & Form DESCRIPTION:Login page và form component
+---[ ] NAME:Tạo API Route đăng nhập DESCRIPTION:**File:** src/app/api/auth/login/route.ts
+---[ ] NAME:Tạo API Route logout và get current user DESCRIPTION:API Routes cho logout và me
+---[ ] NAME:Tạo Middleware bảo vệ route DESCRIPTION:**File:** src/middleware.ts
+---[ ] NAME:Tạo useCurrentUser hook DESCRIPTION:**File:** src/hooks/use-current-user.ts
+--[ ] NAME:Phase 3: Layout & Navigation DESCRIPTION:**Mục tiêu:** Xây dựng layout chính với sidebar, topbar responsive
+---[ ] NAME:Tạo Sidebar Component DESCRIPTION:**File:** src/components/layout/Sidebar.tsx
+---[ ] NAME:Tạo Topbar Component DESCRIPTION:**File:** src/components/layout/Topbar.tsx
+---[ ] NAME:Tạo AppLayout và Main Layout DESCRIPTION:AppLayout và layout cho (main)
+---[ ] NAME:Tạo Dashboard Page DESCRIPTION:**File:** src/app/(main)/dashboard/page.tsx
+--[ ] NAME:Phase 4: Quản lý Đơn Đặt Chỉ DESCRIPTION:**Mục tiêu:** CRUD đơn đặt chỉ, filtering, pagination
+---[ ] NAME:Tạo DatChiTable Component DESCRIPTION:**File:** src/components/tables/DatChiTable.tsx
+---[ ] NAME:Tạo DatChiForm Component DESCRIPTION:**File:** src/components/forms/DatChiForm.tsx
+---[ ] NAME:Tạo trang Đặt Chỉ DESCRIPTION:**File:** src/app/(main)/dat-chi/page.tsx
+---[ ] NAME:Tạo Server Actions cho Đặt Chỉ DESCRIPTION:**File:** src/app/(main)/dat-chi/actions.ts
+--[ ] NAME:Phase 5: Quản lý Đơn Đặt Thùng Carton DESCRIPTION:**Mục tiêu:** CRUD đơn đặt thùng carton, tương tự đặt chỉ
+---[ ] NAME:Tạo DatThungTable Component DESCRIPTION:**File:** src/components/tables/DatThungTable.tsx
+---[ ] NAME:Tạo DatThungForm Component DESCRIPTION:**File:** src/components/forms/DatThungForm.tsx
+---[ ] NAME:Tạo trang Đặt Thùng và Server Actions DESCRIPTION:Page và actions cho đặt thùng
+--[ ] NAME:Phase 6: Quản lý Kho Chỉ (Nhập/Xuất) DESCRIPTION:**Mục tiêu:** Quản lý tồn kho chỉ, nhập kho, xuất kho cho bộ phận/nhân viên
+---[ ] NAME:Tạo KhoChiTable Component DESCRIPTION:**File:** src/components/tables/KhoChiTable.tsx
+---[ ] NAME:Tạo NhapKhoForm Component DESCRIPTION:**File:** src/components/forms/NhapKhoForm.tsx
+---[ ] NAME:Tạo XuatKhoForm Component DESCRIPTION:**File:** src/components/forms/XuatKhoForm.tsx
+---[ ] NAME:Tạo LichSuKhoTable Component DESCRIPTION:**File:** src/components/tables/LichSuKhoTable.tsx
+---[ ] NAME:Tạo trang Kho Chỉ và Server Actions DESCRIPTION:Page và actions cho kho chỉ
+--[ ] NAME:Phase 7: Định Mức Chỉ DESCRIPTION:**Mục tiêu:** Cài đặt định mức chỉ theo mã hàng/style và PO
+---[ ] NAME:Tạo DinhMucChiTable Component DESCRIPTION:**File:** src/components/tables/DinhMucChiTable.tsx
+---[ ] NAME:Tạo DinhMucChiForm Component DESCRIPTION:**File:** src/components/forms/DinhMucChiForm.tsx
+---[ ] NAME:Tạo trang Định Mức Chỉ và Server Actions DESCRIPTION:Page và actions cho định mức chỉ
+--[ ] NAME:Phase 8: Nhà Cung Cấp & Danh Mục Chỉ DESCRIPTION:**Mục tiêu:** Quản lý nhà cung cấp chỉ, loại chỉ, màu chỉ
+---[ ] NAME:Tạo NhaCungCapTable Component DESCRIPTION:**File:** src/components/tables/NhaCungCapTable.tsx
+---[ ] NAME:Tạo NhaCungCapForm Component DESCRIPTION:**File:** src/components/forms/NhaCungCapForm.tsx
+---[ ] NAME:Tạo LoaiChiTable và LoaiChiForm DESCRIPTION:Table và form cho loại chỉ
+---[ ] NAME:Tạo MauChiTable và MauChiForm DESCRIPTION:Table và form cho màu chỉ
+---[ ] NAME:Tạo trang Nhà Cung Cấp Chỉ và Server Actions DESCRIPTION:Page và actions cho NCC
+--[ ] NAME:Phase 9: Đơn Hàng PO DESCRIPTION:**Mục tiêu:** Quản lý đơn hàng PO từ khách hàng, liên kết định mức chỉ
+---[ ] NAME:Tạo KhachHangTable và KhachHangForm DESCRIPTION:Table và form cho khách hàng
+---[ ] NAME:Tạo DonHangPoTable Component DESCRIPTION:**File:** src/components/tables/DonHangPoTable.tsx
+---[ ] NAME:Tạo DonHangPoForm Component DESCRIPTION:**File:** src/components/forms/DonHangPoForm.tsx
+---[ ] NAME:Tạo trang Đơn Hàng PO và Server Actions DESCRIPTION:Page và actions cho đơn hàng PO
+--[ ] NAME:Phase 10: Cài đặt dependencies và hoàn thiện DESCRIPTION:**Mục tiêu:** Cài đặt các thư viện cần thiết, kiểm tra và hoàn thiện
+---[ ] NAME:Cài đặt dependencies cần thiết DESCRIPTION:jose, bcryptjs
+---[ ] NAME:Kiểm tra build và lint DESCRIPTION:Build và lint
+---[ ] NAME:Kiểm tra responsive trên nhiều thiết bị DESCRIPTION:Responsive testing
