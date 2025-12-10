@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { DatChiTable } from "@/components/tables/DatChiTable";
 import { DatChiForm } from "@/components/forms/DatChiForm";
 import { getDatChiList, createDatChi, updateDatChi } from "./actions";
 import type { DatChiWithRelations, DatChiFilters, DatChiTrangThai } from "@/types";
 import type { DatChiInput } from "@/lib/validators";
+import { usePolling } from "@/hooks/use-polling";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -22,6 +23,8 @@ const statusOptions = [
   { value: "cancelled", label: "Đã hủy" },
 ];
 
+const POLLING_INTERVAL = 30 * 1000; // pool mỗi 30 giây
+
 export default function DatChiPage() {
   const [data, setData] = useState<DatChiWithRelations[]>([]);
   const [total, setTotal] = useState(0);
@@ -31,25 +34,30 @@ export default function DatChiPage() {
   const [formOpen, setFormOpen] = useState(false);
   const [editItem, setEditItem] = useState<DatChiWithRelations | null>(null);
 
+  const isFormOpen = formOpen || !!editItem;
+
   const fetchData = useCallback(async () => {
-    try {
-      const result = await getDatChiList({ ...filters, search }, page);
-      setData(result.data);
-      setTotal(result.total);
-    } catch {
-      toast.error("Lỗi tải dữ liệu");
-    }
+    const result = await getDatChiList({ ...filters, search }, page);
+    setData(result.data);
+    setTotal(result.total);
+    return result;
   }, [filters, search, page]);
 
+  const { refetch, pause, resume } = usePolling(fetchData, {
+    interval: POLLING_INTERVAL,
+    enabled: !isFormOpen,
+  });
+
   useEffect(() => {
-    fetchData();
-  }, [fetchData]);
+    if (isFormOpen) pause();
+    else resume();
+  }, [isFormOpen, pause, resume]);
 
   const handleCreate = async (input: DatChiInput) => {
     try {
       await createDatChi(input);
       toast.success("Tạo đơn thành công");
-      fetchData();
+      refetch();
     } catch {
       toast.error("Lỗi tạo đơn");
     }
@@ -61,7 +69,7 @@ export default function DatChiPage() {
       await updateDatChi(editItem.id, input);
       toast.success("Cập nhật thành công");
       setEditItem(null);
-      fetchData();
+      refetch();
     } catch {
       toast.error("Lỗi cập nhật");
     }

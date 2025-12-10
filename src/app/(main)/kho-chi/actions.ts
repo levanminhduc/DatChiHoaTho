@@ -53,43 +53,22 @@ export async function nhapKho(input: NhapKhoInput) {
 
   const supabase = await createClient();
 
-  const { data: existingKho } = await supabase
-    .from("kho_chi")
-    .select("id, so_luong_ton")
-    .eq("mau_chi_id", parsed.data.mau_chi_id)
-    .eq("nha_cung_cap_id", parsed.data.nha_cung_cap_id)
-    .single();
-
-  let khoChiId: number;
-
-  if (existingKho) {
-    const newQty = Number(existingKho.so_luong_ton) + parsed.data.so_luong;
-    const { error: updateError } = await supabase.from("kho_chi").update({ so_luong_ton: newQty, ngay_cap_nhat_gan_nhat: new Date().toISOString() }).eq("id", existingKho.id);
-    if (updateError) throw updateError;
-    khoChiId = existingKho.id;
-  } else {
-    const { data: newKho, error: insertError } = await supabase.from("kho_chi").insert({
-      mau_chi_id: parsed.data.mau_chi_id,
-      nha_cung_cap_id: parsed.data.nha_cung_cap_id,
-      so_luong_ton: parsed.data.so_luong,
-      don_vi: parsed.data.don_vi,
-      ngay_cap_nhat_gan_nhat: new Date().toISOString(),
-    }).select("id").single();
-    if (insertError || !newKho) throw insertError || new Error("Lỗi tạo kho");
-    khoChiId = newKho.id;
-  }
-
-  const { error: historyError } = await supabase.from("lich_su_xuat_nhap_kho").insert({
-    kho_chi_id: khoChiId,
-    loai_giao_dich: "nhap",
-    so_luong: parsed.data.so_luong,
-    don_vi: parsed.data.don_vi,
-    nguoi_thuc_hien_id: session.employee_id,
-    ngay_giao_dich: new Date().toISOString(),
-    tham_chieu_don: parsed.data.tham_chieu_don,
-    ghi_chu: parsed.data.ghi_chu,
+  const { data, error } = await supabase.rpc("nhap_kho_safe", {
+    p_mau_chi_id: parsed.data.mau_chi_id,
+    p_nha_cung_cap_id: parsed.data.nha_cung_cap_id,
+    p_so_luong: parsed.data.so_luong,
+    p_don_vi: parsed.data.don_vi,
+    p_nguoi_thuc_hien_id: session.employee_id,
+    p_tham_chieu_don: parsed.data.tham_chieu_don || null,
+    p_ghi_chu: parsed.data.ghi_chu || null,
   });
-  if (historyError) throw historyError;
+
+  if (error) throw error;
+
+  const result = data as { success: boolean; error?: string };
+  if (!result.success) {
+    throw new Error(result.error || "Lỗi nhập kho");
+  }
 
   revalidatePath("/kho-chi");
 }
@@ -103,28 +82,21 @@ export async function xuatKho(input: XuatKhoInput) {
 
   const supabase = await createClient();
 
-  const { data: khoItem } = await supabase.from("kho_chi").select("id, so_luong_ton, don_vi").eq("id", parsed.data.kho_chi_id).single();
-  if (!khoItem) throw new Error("Không tìm thấy mục kho");
-
-  if (Number(khoItem.so_luong_ton) < parsed.data.so_luong) throw new Error("Số lượng tồn không đủ");
-
-  const newQty = Number(khoItem.so_luong_ton) - parsed.data.so_luong;
-
-  const { error: updateError } = await supabase.from("kho_chi").update({ so_luong_ton: newQty, ngay_cap_nhat_gan_nhat: new Date().toISOString() }).eq("id", parsed.data.kho_chi_id);
-  if (updateError) throw updateError;
-
-  const { error: historyError } = await supabase.from("lich_su_xuat_nhap_kho").insert({
-    kho_chi_id: parsed.data.kho_chi_id,
-    loai_giao_dich: "xuat",
-    so_luong: parsed.data.so_luong,
-    don_vi: khoItem.don_vi,
-    bo_phan_nhan: parsed.data.bo_phan_nhan,
-    nguoi_nhan_id: parsed.data.nguoi_nhan_id,
-    nguoi_thuc_hien_id: session.employee_id,
-    ngay_giao_dich: new Date().toISOString(),
-    ghi_chu: parsed.data.ghi_chu,
+  const { data, error } = await supabase.rpc("xuat_kho_safe", {
+    p_kho_chi_id: parsed.data.kho_chi_id,
+    p_so_luong: parsed.data.so_luong,
+    p_bo_phan_nhan: parsed.data.bo_phan_nhan,
+    p_nguoi_nhan_id: parsed.data.nguoi_nhan_id,
+    p_nguoi_thuc_hien_id: session.employee_id,
+    p_ghi_chu: parsed.data.ghi_chu || null,
   });
-  if (historyError) throw historyError;
+
+  if (error) throw error;
+
+  const result = data as { success: boolean; error?: string };
+  if (!result.success) {
+    throw new Error(result.error || "Lỗi xuất kho");
+  }
 
   revalidatePath("/kho-chi");
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { KhoChiTable } from "@/components/tables/KhoChiTable";
 import { LichSuKhoTable } from "@/components/tables/LichSuKhoTable";
 import { NhapKhoForm } from "@/components/forms/NhapKhoForm";
@@ -8,10 +8,13 @@ import { XuatKhoForm } from "@/components/forms/XuatKhoForm";
 import { getKhoChiList, getLichSuKho, nhapKho, xuatKho } from "./actions";
 import type { KhoChiWithRelations, LichSuKhoWithRelations } from "@/types";
 import type { NhapKhoInput, XuatKhoInput } from "@/lib/validators";
+import { usePolling } from "@/hooks/use-polling";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Search } from "lucide-react";
 import { toast } from "sonner";
+
+const POLLING_INTERVAL = 30 * 1000; // pool mỗi 30 giây
 
 export default function KhoChiPage() {
   const [khoData, setKhoData] = useState<KhoChiWithRelations[]>([]);
@@ -20,33 +23,46 @@ export default function KhoChiPage() {
   const [nhapItem, setNhapItem] = useState<KhoChiWithRelations | null>(null);
   const [xuatItem, setXuatItem] = useState<KhoChiWithRelations | null>(null);
 
+  const isFormOpen = !!nhapItem || !!xuatItem;
+
   const fetchKho = useCallback(async () => {
-    try {
-      const data = await getKhoChiList(search);
-      setKhoData(data);
-    } catch {
-      toast.error("Lỗi tải dữ liệu kho");
-    }
+    const data = await getKhoChiList(search);
+    setKhoData(data);
+    return data;
   }, [search]);
 
   const fetchLichSu = useCallback(async () => {
-    try {
-      const result = await getLichSuKho(undefined, 1, 20);
-      setLichSuData(result.data);
-    } catch {
-      toast.error("Lỗi tải lịch sử");
-    }
+    const result = await getLichSuKho(undefined, 1, 20);
+    setLichSuData(result.data);
+    return result;
   }, []);
 
-  useEffect(() => { fetchKho(); }, [fetchKho]);
-  useEffect(() => { fetchLichSu(); }, [fetchLichSu]);
+  const { refetch: refetchKho, pause: pauseKho, resume: resumeKho } = usePolling(fetchKho, {
+    interval: POLLING_INTERVAL,
+    enabled: !isFormOpen,
+  });
+
+  const { refetch: refetchLichSu, pause: pauseLichSu, resume: resumeLichSu } = usePolling(fetchLichSu, {
+    interval: POLLING_INTERVAL,
+    enabled: !isFormOpen,
+  });
+
+  useEffect(() => {
+    if (isFormOpen) {
+      pauseKho();
+      pauseLichSu();
+    } else {
+      resumeKho();
+      resumeLichSu();
+    }
+  }, [isFormOpen, pauseKho, pauseLichSu, resumeKho, resumeLichSu]);
 
   const handleNhapKho = async (input: NhapKhoInput) => {
     try {
       await nhapKho(input);
       toast.success("Nhập kho thành công");
-      fetchKho();
-      fetchLichSu();
+      refetchKho();
+      refetchLichSu();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Lỗi nhập kho");
     }
@@ -56,8 +72,8 @@ export default function KhoChiPage() {
     try {
       await xuatKho(input);
       toast.success("Xuất kho thành công");
-      fetchKho();
-      fetchLichSu();
+      refetchKho();
+      refetchLichSu();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Lỗi xuất kho");
     }

@@ -1,36 +1,38 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Quản lý Đặt Chỉ & Thùng - Nhà máy May
 
-## Getting Started
+Ứng dụng web quản lý đặt chỉ, đặt thùng, kho và định mức cho nhà máy may.
 
-First, run the development server:
+## Cài đặt & Chạy
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Truy cập: http://localhost:3000
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Cấu hình môi trường
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Tạo file `.env.local`:
 
-## Learn More
+```env
+NEXT_PUBLIC_SUPABASE_URL=<supabase_url>
+NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon_key>
+JWT_SECRET=<jwt_secret>
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Các module chính
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **Đặt chỉ** - Tạo và theo dõi đơn đặt chỉ may
+- **Đặt thùng** - Tạo và theo dõi đơn đặt thùng carton
+- **Kho chỉ** - Nhập/xuất kho, xem tồn kho và lịch sử
+- **Định mức** - Thiết lập định mức chỉ theo mã hàng
+- **Đơn hàng PO** - Quản lý PO từ khách hàng
+- **Nhà cung cấp** - Quản lý NCC, loại chỉ, màu chỉ
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Tech Stack
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Next.js 15 (App Router)
+- Supabase (PostgreSQL)
+- Tailwind CSS + shadcn/ui
+- TypeScript

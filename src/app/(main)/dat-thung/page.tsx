@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { DatThungTable } from "@/components/tables/DatThungTable";
 import { DatThungForm } from "@/components/forms/DatThungForm";
 import { getDatThungList, createDatThung, updateDatThung } from "./actions";
 import type { DatThungWithRelations, DatThungFilters, DatThungTrangThai } from "@/types";
 import type { DatThungInput } from "@/lib/validators";
+import { usePolling } from "@/hooks/use-polling";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -22,6 +23,8 @@ const statusOptions = [
   { value: "cancelled", label: "Đã hủy" },
 ];
 
+const POLLING_INTERVAL = 30 * 1000;
+
 export default function DatThungPage() {
   const [data, setData] = useState<DatThungWithRelations[]>([]);
   const [total, setTotal] = useState(0);
@@ -31,23 +34,30 @@ export default function DatThungPage() {
   const [formOpen, setFormOpen] = useState(false);
   const [editItem, setEditItem] = useState<DatThungWithRelations | null>(null);
 
+  const isFormOpen = formOpen || !!editItem;
+
   const fetchData = useCallback(async () => {
-    try {
-      const result = await getDatThungList({ ...filters, search }, page);
-      setData(result.data);
-      setTotal(result.total);
-    } catch {
-      toast.error("Lỗi tải dữ liệu");
-    }
+    const result = await getDatThungList({ ...filters, search }, page);
+    setData(result.data);
+    setTotal(result.total);
+    return result;
   }, [filters, search, page]);
 
-  useEffect(() => { fetchData(); }, [fetchData]);
+  const { refetch, pause, resume } = usePolling(fetchData, {
+    interval: POLLING_INTERVAL,
+    enabled: !isFormOpen,
+  });
+
+  useEffect(() => {
+    if (isFormOpen) pause();
+    else resume();
+  }, [isFormOpen, pause, resume]);
 
   const handleCreate = async (input: DatThungInput) => {
     try {
       await createDatThung(input);
       toast.success("Tạo đơn thành công");
-      fetchData();
+      refetch();
     } catch {
       toast.error("Lỗi tạo đơn");
     }
@@ -59,7 +69,7 @@ export default function DatThungPage() {
       await updateDatThung(editItem.id, input);
       toast.success("Cập nhật thành công");
       setEditItem(null);
-      fetchData();
+      refetch();
     } catch {
       toast.error("Lỗi cập nhật");
     }

@@ -1,38 +1,54 @@
-import { createClient } from "@/lib/supabase/server";
-import { getSession } from "@/lib/session";
+"use client";
+
+import { useCallback } from "react";
+import { usePolling } from "@/hooks/use-polling";
+import { useCurrentUser } from "@/hooks/use-current-user";
+import { getStats, type DashboardStats } from "./actions";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Package, Box, Warehouse, FileText } from "lucide-react";
 
-async function getStats() {
-  const supabase = await createClient();
-  
-  const [datChiRes, datThungRes, khoChiRes, poRes] = await Promise.all([
-    supabase.from("dat_chi").select("*", { count: "exact", head: true }),
-    supabase.from("dat_thung").select("*", { count: "exact", head: true }),
-    supabase.from("kho_chi").select("so_luong_ton"),
-    supabase.from("don_hang_po").select("*", { count: "exact", head: true }),
-  ]);
+const POLLING_INTERVAL = 60 * 1000;
 
-  const tongTonKho = khoChiRes.data?.reduce((sum, item) => sum + (Number(item.so_luong_ton) || 0), 0) || 0;
+export default function DashboardPage() {
+  const { user } = useCurrentUser();
 
-  return {
-    datChi: datChiRes.count || 0,
-    datThung: datThungRes.count || 0,
-    tongTonKho,
-    donHangPo: poRes.count || 0,
-  };
-}
+  const fetchStats = useCallback(() => getStats(), []);
 
-export default async function DashboardPage() {
-  const user = await getSession();
-  const stats = await getStats();
+  const { data: stats, isLoading } = usePolling<DashboardStats>(fetchStats, {
+    interval: POLLING_INTERVAL,
+  });
 
   const cards = [
-    { title: "Đơn đặt chỉ", value: stats.datChi, icon: Package, color: "text-blue-600" },
-    { title: "Đơn đặt thùng", value: stats.datThung, icon: Box, color: "text-orange-600" },
-    { title: "Tổng tồn kho", value: stats.tongTonKho, icon: Warehouse, color: "text-green-600" },
-    { title: "Đơn hàng PO", value: stats.donHangPo, icon: FileText, color: "text-purple-600" },
+    { title: "Đơn đặt chỉ", value: stats?.datChi ?? 0, icon: Package, color: "text-blue-600" },
+    { title: "Đơn đặt thùng", value: stats?.datThung ?? 0, icon: Box, color: "text-orange-600" },
+    { title: "Tổng tồn kho", value: stats?.tongTonKho ?? 0, icon: Warehouse, color: "text-green-600" },
+    { title: "Đơn hàng PO", value: stats?.donHangPo ?? 0, icon: FileText, color: "text-purple-600" },
   ];
+
+  if (isLoading && !stats) {
+    return (
+      <div className="space-y-6">
+        <div className="space-y-2">
+          <Skeleton className="h-8 w-56" />
+          <Skeleton className="h-4 w-40" />
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Card key={i}>
+              <CardHeader className="flex flex-row items-center justify-between pb-2">
+                <Skeleton className="h-4 w-24" />
+                <Skeleton className="h-4 w-4" />
+              </CardHeader>
+              <CardContent>
+                <Skeleton className="h-8 w-16" />
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
